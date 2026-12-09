@@ -4,20 +4,20 @@ I spend most of my time looking at what happens beneath the abstraction layer—
 
 **Focus:** Linux Kernel Internals · Reverse Engineering · Embedded & Firmware · Low-Level Security
 
-[LinkedIn](https://linkedin.com/in/your-handle) · [Hashnode](https://ravindu-priyankara.hashnode.dev) · [YouTube](https://youtube.com/@your-handle)
+[LinkedIn](https://www.linkedin.com/in/ravindu-priyankara-8b4449223) · [Hashnode](https://ravindu-priyankara.hashnode.dev/) · [YouTube](https://www.youtube.com/@BlackBoxReversing)
 
 ---
 
 ### Selected Work
 
 * **Falco — eBPF Bytecode Optimization (`falcosecurity/libs`)**
-  Traced redundant BPF instructions in syscall event handling to unaligned writes on a packed struct. Moving the struct to the stack and using `__builtin_memcpy` cut **32 eBPF instructions per syscall event** across 87 probe sites. ([Merged PR](#) · [Write-up](#))
+  Traced redundant BPF instructions in syscall event handling to unaligned writes on a packed struct. Moving the struct to the stack and using `__builtin_memcpy` cut **32 eBPF instructions per syscall event** across 87 probe sites. ([Merged PR](https://github.com/falcosecurity/libs/pull/3022) · [Write-up](https://ravindu-priyankara.hashnode.dev/squeezing-bytes-how-i-optimised-an-ebpf-driver-in-falco))
 
 * **Tetragon — Loader Error-Handling Fix (`cilium/tetragon`)**
-  Found a failure path in `bpf/process/bpf_loader.c` where a negative return from `probe_read_str()` left the loader continuing with an invalid path length. Fixed upstream in commit [`c6e9216`](#).
+  Found a failure path in `bpf/process/bpf_loader.c` where a negative return from `probe_read_str()` left the loader continuing with an invalid path length. Fixed upstream in commit [`c6e9216`](https://github.com/cilium/tetragon/commit/c6e92166fbdcc309e183c8ac600314f761908329).
 
 * **Falco — Cross-Compiler eBPF Codegen Analysis**
-  Benchmarked header-field store helpers across Clang 14 through Clang 20, cutting **34–43 BPF instructions** in the `shutdown_x` sensor. Left unmerged due to an older Fedora 5.8 kernel verifier constraint, with the compiler output documented separately. ([Discussion & benchmarks](#))
+  Benchmarked header-field store helpers across Clang 14 through Clang 20, cutting **34–43 BPF instructions** in the `shutdown_x` sensor. Left unmerged due to an older Fedora 5.8 kernel verifier constraint, with the compiler output documented separately. ([Discussion & benchmarks](https://github.com/falcosecurity/libs/pull/3026))
 
 ---
 
