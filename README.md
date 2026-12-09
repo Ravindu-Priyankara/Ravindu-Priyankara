@@ -1,171 +1,30 @@
-# `whoami`
+Hi, I'm Ravindu.
 
-```asm
-mov     rdi, [social_interaction]
-call    drain_battery
+I spend most of my time looking at what happens beneath the abstraction layer—reading disassembly, inspecting kernel memory, and checking what the CPU actually does rather than relying on documentation.
 
-cmp     rax, 0
-je      trigger_shutdown
+**Focus:** Linux Kernel Internals · Reverse Engineering · Embedded & Firmware · Low-Level Security
 
-mov     rdi, [curiosity]
-call    investigate
-```
-
-## Hi, I'm **Ravindu**.
-
-I like understanding software from the layer where the documentation stops being helpful.
-
-I investigate what happens between source code and runtime behavior — following the data, reading the assembly, and checking what the machine actually does.
-
-**Linux Kernel Internals · Reverse Engineering · eBPF · Low-Level Security**
-
-[LinkedIn](https://www.linkedin.com/in/ravindu-priyankara-8b4449223) · [Hashnode](https://ravindu-priyankara.hashnode.dev/) · [YouTube](https://www.youtube.com/@BlackBoxReversing)
+[LinkedIn](https://linkedin.com/in/your-handle) · [Hashnode](https://ravindu-priyankara.hashnode.dev) · [YouTube](https://youtube.com/@your-handle)
 
 ---
 
-### System Diagnostics / Uptime
+### Selected Work
 
-> - **Status:** 25 / 75 years (33.3% allocated runtime consumed)
-> - **Signal:** `SIGTERM` pending (unhandled, because nobody can 🥲)
-> - **Precondition:** `#define MEMENTO_MORI 1`
+* **Falco — eBPF Bytecode Optimization (`falcosecurity/libs`)**
+  Traced redundant BPF instructions in syscall event handling to unaligned writes on a packed struct. Moving the struct to the stack and using `__builtin_memcpy` cut **32 eBPF instructions per syscall event** across 87 probe sites. ([Merged PR](#) · [Write-up](#))
 
-*A somewhat grim memory leak, but it speeds up execution.*
+* **Tetragon — Loader Error-Handling Fix (`cilium/tetragon`)**
+  Found a failure path in `bpf/process/bpf_loader.c` where a negative return from `probe_read_str()` left the loader continuing with an invalid path length. Fixed upstream in commit [`c6e9216`](#).
 
----
-
-## Selected Investigations & Contributions
-
-### 01. Falco — eBPF Bytecode Optimization
-
-**~6 lines of C. 32 fewer eBPF instructions per syscall event across 87 probe sites.**
-
-My first merged open-source contribution to `falcosecurity/libs`.
-
-The investigation traced unnecessary bytecode instructions to writes through an unaligned pointer to a packed structure. Moving the structure to the stack and using `__builtin_memcpy` allowed the compiler to generate more efficient stores.
-
-- **Result:** 32 fewer eBPF instructions per syscall event across 87 probe sites.
-- **Status:** Merged.
-- **Evidence:** [Merged pull request](https://github.com/falcosecurity/libs/pull/3022) · [Technical write-up](https://ravindu-priyankara.hashnode.dev/squeezing-bytes-how-i-optimised-an-ebpf-driver-in-falco)
-
-### 02. Falco — Cross-Compiler eBPF Optimization
-
-**Five Clang versions. Five measured reductions. Up to 43 fewer instructions.**
-
-Investigated another eBPF optimization in the `shutdown_x` sensor and compared translated BPF instruction counts before and after the change.
-
-| Clang version | Before | After | Reduced |
-|---|---:|---:|---:|
-| clang-14 | 344 | 310 | 34 |
-| clang-17 | 323 | 289 | 34 |
-| clang-18 | 334 | 300 | 34 |
-| clang-19 | 334 | 300 | 34 |
-| clang-20 | 355 | 312 | 43 |
-
-The changes explored helper functions for storing header fields and examined how different Clang versions generated BPF instructions.
-
-The PR was closed after a compatibility issue on an older Fedora 5.8 kernel remained unresolved. The measured code-generation results are documented separately from the unmerged status.
-
-- **Result:** 34–43 fewer instructions in the tested output.
-- **Status:** Closed; not merged.
-- **Evidence:** [PR discussion and test results](https://github.com/falcosecurity/libs/pull/3026)
-
-### 03. Tetragon — Loader Error-Handling Bug
-
-Investigated a failure path in `bpf/process/bpf_loader.c` involving `probe_read_str()`.
-
-When the helper returned a non-positive value, the loader could continue with an invalid path length. The upstream fix checks the return value before setting the path size and continuing.
-
-- **Area:** eBPF tracing and loader event handling.
-- **Result:** Upstream error-handling fix.
-- **Evidence:** [Upstream commit `c6e9216`](https://github.com/cilium/tetragon/commit/c6e92166fbdcc309e183c8ac600314f761908329)
-- **Technical write-up:** [PENDING]
+* **Falco — Cross-Compiler eBPF Codegen Analysis**
+  Benchmarked header-field store helpers across Clang 14 through Clang 20, cutting **34–43 BPF instructions** in the `shutdown_x` sensor. Left unmerged due to an older Fedora 5.8 kernel verifier constraint, with the compiler output documented separately. ([Discussion & benchmarks](#))
 
 ---
 
-## What I Investigate
+### What I Spend Time On
 
-### Linux Kernel Internals
-- Memory management and virtual memory
-- Kernel modules and runtime behavior
-- Kernel structures, pointers, and function callbacks
-- Locking, concurrency, and data flow
+* **Linux Kernel & OS Internals:** Memory management (`SLUB` / `kmalloc`), loadable kernel modules, locking, and microkernels (`seL4`).
+* **Reverse Engineering & Firmware:** Static/dynamic analysis of ELF binaries and bare-metal microcontroller firmware (ARM32/ARM64, x86-64) using `radare2`, `GDB`, `Ghidra`, `QEMU`, and `Renode`.
+* **Low-Level Security & Tooling:** Failure-path analysis, kernel crypto internals, and source-to-machine-code tracing with `LLVM`, `objdump`, `pahole`, and `bpftool`.
 
-### Reverse Engineering
-- ELF binaries and relocations
-- x86-64 assembly
-- Source-to-machine-code analysis
-- Static and dynamic analysis
-
-### eBPF
-- Compiler-generated bytecode and JIT machine code
-- Probe execution and runtime behavior
-- Instruction-level optimization
-- Failure paths and observability bugs
-
-### Kernel Security
-- Investigating vulnerabilities and unexpected behavior
-- Tracing data across kernel interfaces
-- Understanding how implementation details affect security
-
----
-
-## How I Work
-
-I tend to start with a simple question:
-
-> **"What actually happens here?"**
-
-Then I follow it.
-
-```text
-Source
-  ↓
-Compiler
-  ↓
-Assembly / BPF bytecode
-  ↓
-Registers and memory
-  ↓
-Kernel APIs
-  ↓
-Runtime behavior
-```
-
-I use `GDB`, `radare2`, `LLVM`, `objdump`, `readelf`, `pahole`, `bpftool`, `bpftrace`, and `QEMU` — whatever helps me verify what's actually happening.
-
-I prefer evidence over assumptions: source code, disassembly, memory layouts, traces, and reproducible experiments.
-
----
-
-## Current Investigations
-
-```text
-Linux kernel internals
-├── Memory management
-├── SLUB / kmalloc
-├── Kernel modules
-└── eBPF runtime behavior
-
-Reverse engineering
-├── ELF and relocations
-├── x86-64 assembly
-├── Source-to-machine-code analysis
-└── Dynamic analysis
-
-Kernel security
-├── Kernel crypto internals
-├── Runtime tracing
-└── Failure-path investigation
-```
-
-More experiments and case files live in my repositories and technical write-ups.
-
-Some of this work is public here. Some of it is still sitting somewhere between **"interesting idea"** and **"okay, this needs another 20 hours."** 😂
-
----
-
-## Philosophy
-
-I don't particularly care about knowing that a function works.
-
-I want to know **why it works, where the data goes, and what the CPU actually does.**
+Most of my case files and write-ups are in my repositories and on Hashnode—some finished, and plenty still sitting somewhere between "interesting idea" and "this needs another 20 hours."
